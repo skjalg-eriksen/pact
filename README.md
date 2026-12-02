@@ -24,6 +24,15 @@
 
 ## Install
 
+### With Homebrew
+
+```sh
+brew tap skjalg-eriksen/pact https://github.com/skjalg-eriksen/pact.git
+# Homebrew 7+: allow Homebrew to load this third-party formula.
+brew trust --formula skjalg-eriksen/pact/pim
+brew install skjalg-eriksen/pact/pim
+```
+
 ### From source
 
 ```sh
@@ -69,15 +78,16 @@ pim down rg-orders-dev
 
 ### Commands
 
-| Command | What it does |
-|---|---|
-| `pim [pick] [FILTER...] [-d DURATION]` | Interactive picker. The default in a terminal; `FILTER` pre-fills the search. |
-| `pim ls [FILTER...] [--json] [--refresh \| --cached]` | Table (or JSON) of eligible roles. The default when output is not a terminal. |
-| `pim up FILTER... [-d D] [-j TEXT] [--all] [--no-wait]` | Activate. Waits until Azure has applied the change, up to 2 minutes. |
-| `pim down (FILTER... \| --all) [--no-wait]` | Deactivate. Azure allows this 5 minutes after activation at the earliest. |
-| `pim status [--notify] [--max-age S]` | One line for status bars, e.g. `PIM 2 · 3h05m`. Prints nothing when nothing is active. |
+| Command                                                 | What it does                                                                           |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `pim [pick] [FILTER...] [-d DURATION]`                  | Interactive picker. The default in a terminal; `FILTER` pre-fills the search.          |
+| `pim ls [FILTER...] [--json] [--refresh \| --cached]`   | Table (or JSON) of eligible roles. The default when output is not a terminal.          |
+| `pim up FILTER... [-d D] [-j TEXT] [--all] [--no-wait]` | Activate. Waits until Azure has applied the change, up to 2 minutes.                   |
+| `pim down (FILTER... \| --all) [--no-wait]`             | Deactivate. Azure allows this 5 minutes after activation at the earliest.              |
+| `pim status [--notify] [--max-age S]`                   | One line for status bars, e.g. `PIM 2 · 3h05m`. Prints nothing when nothing is active. |
 
 How filters and options work:
+
 - `FILTER` terms match the scope, subscription or role name, case-insensitively, and all terms must match.
 - An exact scope name wins over partial matches.
 - Durations look like `8h`, `90m`, `1h30m` or `PT8H`. The default is 8 hours, shortened to the role's policy maximum.
@@ -88,18 +98,18 @@ Run `pim help` for every option.
 
 ### Picker keys
 
-| Key | Action |
-|---|---|
-| type | filter (space separates terms) |
-| ↑ ↓, ctrl-p ctrl-n, PgUp PgDn, Home End | move |
-| tab, shift-tab | select or deselect several roles |
-| enter | activate the selected roles (or the current one): opens a form for duration and justification |
-| ctrl-d | deactivate the selected or current active roles (asks for confirmation) |
-| ctrl-r | refresh from Azure |
-| ctrl-f | toggle a favorite for the highlighted role |
-| ctrl-w, ctrl-u | delete a word, clear the input |
-| esc | clear the filter, then the selection, then quit (closes the form, or hides the progress window) |
-| ctrl-c | quit |
+| Key                                     | Action                                                                                          |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| type                                    | filter (space separates terms)                                                                  |
+| ↑ ↓, ctrl-p ctrl-n, PgUp PgDn, Home End | move                                                                                            |
+| tab, shift-tab                          | select or deselect several roles                                                                |
+| enter                                   | activate the selected roles (or the current one): opens a form for duration and justification   |
+| ctrl-d                                  | deactivate the selected or current active roles (asks for confirmation)                         |
+| ctrl-r                                  | refresh from Azure                                                                              |
+| ctrl-f                                  | toggle a favorite for the highlighted role                                                      |
+| ctrl-w, ctrl-u                          | delete a word, clear the input                                                                  |
+| esc                                     | clear the filter, then the selection, then quit (closes the form, or hides the progress window) |
+| ctrl-c                                  | quit                                                                                            |
 
 Favorites are saved per Azure account and marked with a star in the picker (`*` in `pim ls`). They appear first in both lists, preserving the existing ordering within favorites and other roles. Filtering still applies normally. `pim ls --json` includes a `favorite` boolean for each role.
 
@@ -151,6 +161,7 @@ height = "70%"
 Then check and reload: `herdr config check && herdr server reload-config`.
 
 What you get:
+
 - **`prefix+a`** opens the picker as a popup. `prefix+p` is herdr's default for previous tab, so pick a free key if you change it.
   herdr runs commands through `/bin/sh -lc`, which does not read `~/.zshrc`, so put opt-ins in the command itself, e.g. `command = "PIM_PROGRESS_WINDOW=1 ~/.local/bin/pim pick"`.
 - **Status bar:** shows `PIM <active> · <time left on the soonest expiry>`, plus `◐<n>` for requests that are still pending. It reads the local cache and refreshes from Azure at most every 5 minutes (`--max-age`). Time left is computed locally, so it is always current.
@@ -170,26 +181,26 @@ What you get:
 
 ## Configuration
 
-| Variable | Effect |
-|---|---|
-| `PIM_STATE_DIR` | Cache directory. Default: `$XDG_STATE_HOME/pim`, else `~/.local/state/pim` (`%LOCALAPPDATA%\pim` on Windows). |
-| `NO_COLOR` | Disables colors in table output. |
+| Variable              | Effect                                                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `PIM_STATE_DIR`       | Cache directory. Default: `$XDG_STATE_HOME/pim`, else `~/.local/state/pim` (`%LOCALAPPDATA%\pim` on Windows).                      |
+| `NO_COLOR`            | Disables colors in table output.                                                                                                   |
 | `PIM_PROGRESS_WINDOW` | `1` (or `true`, `yes`, `on`) shows a progress window in the picker while roles are being activated or deactivated. Off by default. |
-| `PIM_SIGN_IN` | `1` (or `true`, `yes`, `on`) enables in-popup Azure browser/device-code sign-in and the ctrl-l shortcut. Off by default. |
-| `HERDR_BIN_PATH` | herdr binary used for notifications (set by herdr; otherwise `herdr` on `PATH`). |
+| `PIM_SIGN_IN`         | `1` (or `true`, `yes`, `on`) enables in-popup Azure browser/device-code sign-in and the ctrl-l shortcut. Off by default.           |
+| `HERDR_BIN_PATH`      | herdr binary used for notifications (set by herdr; otherwise `herdr` on `PATH`).                                                   |
 
 ## Troubleshooting
 
-| Symptom | Fix |
-|---|---|
-| `could not get an Azure token` | Run `az login`. The message includes the first line of `az`'s own error. |
-| `the Azure CLI (az) was not found` | Install the Azure CLI and make sure it is on `PATH`. In herdr, commands run through `/bin/sh -lc`, so your login `PATH` applies. |
-| Additional Conditional Access claims required | Complete activation in the Azure portal. Generic re-login does not necessarily satisfy an authentication context. |
-| `rejected by the PIM policy: ...ExpirationRule` | The duration exceeds the policy; use a shorter `-d`. |
-| `Azure only allows deactivation 5 minutes after activation` | Wait, then retry `pim down`. |
-| Status bar entry empty | Nothing is active, or the command failed. Run `pim status --refresh` in a terminal to see why. |
-| No notifications | Run `pim status --notify` inside a herdr pane and check stderr. Make sure `herdr notification show test` works. |
-| `the picker needs a terminal` | `pim pick` needs an interactive terminal; use `pim ls` in scripts. |
+| Symptom                                                     | Fix                                                                                                                              |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `could not get an Azure token`                              | Run `az login`. The message includes the first line of `az`'s own error.                                                         |
+| `the Azure CLI (az) was not found`                          | Install the Azure CLI and make sure it is on `PATH`. In herdr, commands run through `/bin/sh -lc`, so your login `PATH` applies. |
+| Additional Conditional Access claims required               | Complete activation in the Azure portal. Generic re-login does not necessarily satisfy an authentication context.                |
+| `rejected by the PIM policy: ...ExpirationRule`             | The duration exceeds the policy; use a shorter `-d`.                                                                             |
+| `Azure only allows deactivation 5 minutes after activation` | Wait, then retry `pim down`.                                                                                                     |
+| Status bar entry empty                                      | Nothing is active, or the command failed. Run `pim status --refresh` in a terminal to see why.                                   |
+| No notifications                                            | Run `pim status --notify` inside a herdr pane and check stderr. Make sure `herdr notification show test` works.                  |
+| `the picker needs a terminal`                               | `pim pick` needs an interactive terminal; use `pim ls` in scripts.                                                               |
 
 ## Limitations
 
@@ -208,19 +219,22 @@ zig build run -- ls --cached     # run from source
 
 CI runs tests, formatting and a ReleaseSafe build on Linux and macOS. ARM integration checks use local fixtures/mocks rather than live Azure credentials.
 
+To package a new upstream release, update the source URL and SHA-256 in `Formula/pim.rb`. If the release changes its Zig dependencies, update the affected resource URLs and checksums to match its dependency manifests.
+
 The code follows a ports-and-adapters layout, and `src/main.zig` is the only place where everything is wired together:
 
-| Directory | Contents |
-|---|---|
-| `src/domain/` | Pure logic: time and duration parsing, ARM scopes, joining roles, selection, status line, notification decisions. |
+| Directory       | Contents                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/domain/`   | Pure logic: time and duration parsing, ARM scopes, joining roles, selection, status line, notification decisions.                                             |
 | `src/adapters/` | Outside world: Azure CLI tokens, ARM client and data shapes (tested against recorded responses in `adapters/arm/testdata`), JSON state store, herdr notifier. |
-| `src/app/` | Use cases: session (lazy, thread-safe token), snapshot cache and refresh, activation and deactivation, notifications. |
-| `src/present/` | Messages and error explanations shared by the CLI and the picker; output sanitizing. |
-| `src/cli/` | Argument parsing, commands, table and JSON output. |
-| `src/tui/` | Picker: pure state machine (`model.zig`), keymap, view, and the event loop with background tasks (`app.zig`). |
-| `src/platform/` | Per-user directories, opt-in switches from the environment, and log muting. |
+| `src/app/`      | Use cases: session (lazy, thread-safe token), snapshot cache and refresh, activation and deactivation, notifications.                                         |
+| `src/present/`  | Messages and error explanations shared by the CLI and the picker; output sanitizing.                                                                          |
+| `src/cli/`      | Argument parsing, commands, table and JSON output.                                                                                                            |
+| `src/tui/`      | Picker: pure state machine (`model.zig`), keymap, view, and the event loop with background tasks (`app.zig`).                                                 |
+| `src/platform/` | Per-user directories, opt-in switches from the environment, and log muting.                                                                                   |
 
 Conventions:
+
 - Explicit allocators, with an arena per command or background task.
 - Explicit error sets with `Diagnostics` out-parameters for user-facing context.
 - No network access in tests.
